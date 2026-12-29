@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ramu-ai"
+version = "0.1.0"
+description = "Local-first prompt enhancement for coding agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+keywords = ["ollama", "mcp", "prompt-engineering", "codex", "claude-code"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+]
+dependencies = []
+
+[project.scripts]
+ramu = "ramu.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/sutantodadang/ramu"
+Issues = "https://github.com/sutantodadang/ramu/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
