@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- New `ramu-editor` entry point for in-session draft enhancement through the external editor shortcut.
+- Explicit review and approval before updating the draft; no automatic submission.
+- Atomic draft replacement, unchanged-file protection, cancellation and non-interactive guards.
+
 ## 0.1.0
 
 - Local Ollama and OpenAI-compatible prompt enhancement.

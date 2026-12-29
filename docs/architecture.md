@@ -6,6 +6,8 @@ Ramu uses a functional core and imperative shell:
 - `local.py`: loopback-only HTTP model adapters and configuration.
 - `agent.py`: pure argument-vector construction and presets.
 - `cli.py`: user input, preview, approval, and process launch.
+- `editor.py`: external-editor adapter; preview approval and atomic draft file update.
+- `terminal.py`: shared terminal-safe preview formatting.
 - `mcp.py`: JSON-RPC stdio transport for a single enhancement tool.
 
 The enhancer depends on a model protocol, not an HTTP implementation. Tests inject fake models and mock HTTP endpoints. The CLI owns the only process launch boundary. Agent output is never evaluated as shell code. The MCP transport never executes agents.

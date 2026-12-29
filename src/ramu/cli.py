@@ -5,13 +5,13 @@ import json
 from pathlib import Path
 import subprocess
 import shutil
-import unicodedata
 import sys
 from ramu import __version__
 from ramu.agent import command_for, PRESETS
 from ramu.enhance import Enhancer, Request, RamuError, MAX_INPUT, PROFILES
 from ramu.local import Config, LocalModel
 from ramu.mcp import serve
+from ramu.terminal import safe_preview
 
 def parser():
     p = argparse.ArgumentParser(prog="ramu", description="Local-first prompt enhancement for coding agents.")
@@ -41,9 +41,6 @@ def read_limited(stream):
     if len(data) > MAX_INPUT:
         raise RamuError("Input exceeded size limit.")
     return data
-
-def safe_preview(text):
-    return "".join(c if unicodedata.category(c) != "Cc" or c in "\n\t" else repr(c)[1:-1] for c in text)
 
 def main(argv=None):
     p = parser()

@@ -12,6 +12,7 @@ Your draft → Local LLM → Original + enhanced preview → Approve → Coding 
 ## Why Ramu?
 
 - Use local models through Ollama, LM Studio, llama.cpp server, or another local OpenAI-compatible endpoint.
+- Enhance drafts directly inside an existing Codex CLI or Claude Code session using their external-editor shortcut.
 - Launch Codex CLI, Claude Code, or a custom command; no shell interpolation of generated prompts.
 - Preview original and enhanced prompts before execution. Cancel by default.
 - Use the provided MCP tool manually from a running agent, even in an existing session.
@@ -69,6 +70,39 @@ Press Enter or type `n` to cancel, or `y` to send. No agent is started until app
 
 ## Integrations
 
+### Interactive enhancement inside an existing agent session
+
+Use Ramu as the agent's external prompt editor. In a terminal where Ramu is installed:
+
+Bash / Zsh:
+
+```sh
+export VISUAL=ramu-editor
+export EDITOR=ramu-editor
+codex
+# or claude
+```
+
+PowerShell (native Windows):
+
+```powershell
+$env:VISUAL = "ramu-editor"
+$env:EDITOR = "ramu-editor"
+codex
+# or claude
+```
+
+1. Type a draft normally in the agent composer.
+2. Press **Ctrl+G** (external editor).
+3. Ramu runs the local model and displays the original and enhanced text.
+4. Approve with `y` to replace the draft; Enter or `n` keeps it unchanged.
+5. The agent restores the draft to its composer. Review or edit it, then press Enter to submit.
+
+No prompt is automatically sent, and no new agent session is launched. Set the environment variables in the terminal before starting the agent; they override your usual external editor for that shell. The same approach works with any CLI supporting a blocking external editor that receives a draft file and re-reads it when the editor exits. It does not modify arbitrary terminal input or add a native always-visible indicator. Use plain text drafts; attachment placeholders and agent-specific input markup have not been validated.
+
+See [Codex prompt editor](https://learn.chatgpt.com/docs/cli-customization) and [Claude Code interactive mode](https://code.claude.com/docs/en/interactive-mode). Client versions and custom shortcuts may differ.
+
+
 ### Other CLI agents
 
 Supply your own command after `--` with exactly one standalone `{prompt}` argument. Place it where your agent expects prompt input. Use an option terminator if supported to prevent leading-dash prompts from being parsed as options:
@@ -78,7 +112,7 @@ ramu run -p "review my changes" -- codex exec -- '{prompt}'
 ramu run -p "review my changes" -- claude -p -- '{prompt}'
 ```
 
-The executable and options are selected by you, never by the model. On Windows use WSL or a native agent executable; Windows batch wrappers (.cmd/.bat) are intentionally not launched. Agent binaries must be installed and authenticated separately. Ramu does not alter agent permission settings or intercept prompts typed inside their interfaces.
+The executable and options are selected by you, never by the model. On Windows use WSL or a native agent executable; Windows batch wrappers (.cmd/.bat) are intentionally not launched. Agent binaries must be installed and authenticated separately. Ramu does not alter agent permission settings or globally intercept keystrokes.
 
 ### MCP (existing agent sessions)
 
