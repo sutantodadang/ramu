@@ -1,0 +1,105 @@
+name: Release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/release.yml
+      - pyproject.toml
+permissions:
+  contents: read
+concurrency:
+  group: ramu-release
+  cancel-in-progress: false
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.10', '3.14']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install .
+      - run: python -m unittest discover -s tests -v
+      - run: ramu --version
+      - run: ramu-editor --help
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build
+      - run: python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/*
+          if-no-files-found: error
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install . pyinstaller==6.19.0
+      - run: python -m PyInstaller --onefile --name ramu scripts/ramu_cli.py
+      - run: python -m PyInstaller --onefile --name ramu-editor scripts/ramu_editor.py
+      - name: Test executables
+        run: |
+          .\dist\ramu.exe --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\dist\ramu-editor.exe --help
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package portable Windows app
+        run: |
+          Copy-Item README.md, LICENSE dist
+          Compress-Archive -Path dist\ramu.exe,dist\ramu-editor.exe,dist\README.md,dist\LICENSE -DestinationPath ramu-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-portable
+          path: ramu-windows-x64.zip
+          if-no-files-found: error
+  publish:
+    needs: [package, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-distributions
+          path: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-portable
+          path: release
+      - name: Create tagged GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          tag="v$version"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $tag already exists; preserving existing assets."
+            exit 0
+          fi
+          (cd release && sha256sum *.zip *.whl *.tar.gz > SHA256SUMS.txt)
+          gh release create "$tag" release/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Ramu $tag" --generate-notes --prerelease

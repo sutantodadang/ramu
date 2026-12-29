@@ -101,7 +101,7 @@ class IntegrationTests(unittest.TestCase):
 
     def test_cli_dry_run(self):
         stdout = io.StringIO()
-        with redirect_stdout(stdout), patch.dict(os.environ, {}, clear=True), patch("ramu.cli.subprocess.run") as launch:
+        with redirect_stdout(stdout), patch.dict(os.environ, {"RAMU_PROVIDER": "ollama", "RAMU_MODEL": "qwen2.5-coder:3b", "RAMU_TIMEOUT": "120"}), patch("ramu.cli.subprocess.run") as launch:
             result = main(["run", "--url", self.url, "-p", "fix", "--agent", "codex", "--dry-run"])
         self.assertEqual(result, 0)
         self.assertEqual(stdout.getvalue().strip(), "Improved prompt")
@@ -110,7 +110,7 @@ class IntegrationTests(unittest.TestCase):
     def test_preview_requires_approval(self):
         for user_response, expected in (("n\n", False), ("y\n", True)):
             stdin, stderr = io.StringIO(user_response), io.StringIO()
-            with patch.object(stdin, "isatty", return_value=True), patch("sys.stdin", stdin), redirect_stderr(stderr), patch.dict(os.environ, {}, clear=True), patch("ramu.cli.shutil.which", return_value="/path/codex"), patch("ramu.cli.subprocess.run", return_value=subprocess.CompletedProcess([], 0)) as launch:
+            with patch.object(stdin, "isatty", return_value=True), patch("sys.stdin", stdin), redirect_stderr(stderr), patch.dict(os.environ, {"RAMU_PROVIDER": "ollama", "RAMU_MODEL": "qwen2.5-coder:3b", "RAMU_TIMEOUT": "120"}), patch("ramu.cli.shutil.which", return_value="/path/codex"), patch("ramu.cli.subprocess.run", return_value=subprocess.CompletedProcess([], 0)) as launch:
                 result = main(["run", "--url", self.url, "-p", "fix", "--agent", "codex"])
                 self.assertEqual(result, 0)
                 self.assertIn("Original prompt:\nfix", stderr.getvalue())
@@ -121,7 +121,7 @@ class IntegrationTests(unittest.TestCase):
 
     def test_cli_json(self):
         stdout = io.StringIO()
-        with redirect_stdout(stdout), patch.dict(os.environ, {}, clear=True):
+        with redirect_stdout(stdout), patch.dict(os.environ, {"RAMU_PROVIDER": "ollama", "RAMU_MODEL": "qwen2.5-coder:3b", "RAMU_TIMEOUT": "120"}):
             self.assertEqual(main(["enhance", "--url", self.url, "-p", "test", "--json"]), 0)
         self.assertEqual(json.loads(stdout.getvalue()), {"prompt": "Improved prompt"})
 

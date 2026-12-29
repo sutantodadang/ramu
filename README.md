@@ -23,6 +23,22 @@ Your draft → Local LLM → Original + enhanced preview → Approve → Coding 
 
 Python 3.10+ and a running local inference server are required. The app has no third-party runtime dependencies.
 
+### Windows portable (no Python installation)
+
+Download `ramu-windows-x64.zip` from [GitHub Releases](https://github.com/sutantodadang/ramu/releases), extract it into a trusted folder and add that folder to the current terminal PATH. For example, if extracted to `C:\Tools\Ramu`:
+
+```powershell
+$env:Path = "C:\Tools\Ramu;$env:Path"
+ramu --version
+$env:VISUAL = "ramu-editor"
+$env:EDITOR = "ramu-editor"
+codex
+```
+
+The binaries are unsigned alpha builds; verify the ZIP against the published SHA256SUMS.txt. A local inference server and the chosen agent must still be installed separately.
+
+### Python package
+
 Install from this repository (not published on PyPI yet):
 
 ```sh

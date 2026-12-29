@@ -85,6 +85,7 @@ class LocalModel:
                 raise ValueError("invalid content")
             return result
         except urllib.error.HTTPError as exc:
+            exc.close()
             raise RamuError(f"Local model HTTP {exc.code}. Check server, model name and provider.") from None
         except (urllib.error.URLError, TimeoutError, OSError):
             raise RamuError("Local model unavailable. Start your local inference server and check RAMU_URL.") from None
