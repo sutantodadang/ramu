@@ -172,4 +172,4 @@ Tests include mock local HTTP endpoints, MCP messages, argument isolation and pr
 
 ## License
 
-MIT.
+Apache-2.0.
