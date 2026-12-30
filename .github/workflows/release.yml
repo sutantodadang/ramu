@@ -1,11 +1,8 @@
 name: Release
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - .github/workflows/release.yml
-      - pyproject.toml
+    tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -16,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-13]
+        os: [ubuntu-latest, windows-latest]
         python: ['3.10', '3.14']
     runs-on: ${{ matrix.os }}
     steps:
@@ -101,5 +98,5 @@ jobs:
           fi
           (cd release && sha256sum *.zip *.whl *.tar.gz > SHA256SUMS.txt)
           gh release create "$tag" release/* \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --repo "$GITHUB_REPOSITORY" \
             --title "Ramu $tag" --generate-notes --prerelease

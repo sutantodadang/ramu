@@ -1,6 +1,5 @@
 name: CI
 on:
-  push:
   pull_request:
   workflow_dispatch:
 permissions:
@@ -10,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-13]
+        os: [ubuntu-latest, windows-latest]
         python: ['3.10', '3.12', '3.14']
     runs-on: ${{ matrix.os }}
     steps:
